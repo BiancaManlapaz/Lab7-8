@@ -1,4 +1,5 @@
-// PART B: CHANGE THE PAGE
+// AI-use note: ChatGPT helped me draft and explain the required JavaScript; I reviewed it and am responsible for understanding every line.
+// Also consulted my friend who codes in javascript for her job. She didn't write this code, but she taught me how to code. I don't know if this needs to be stated but i'll say it anyways just in case??
 const pageTitle = document.querySelector("#pageTitle");
 const note = document.querySelector("#note");
 const noteBtn = document.querySelector("#noteBtn");
@@ -7,14 +8,14 @@ const htmlElement = document.documentElement;
 
 pageTitle.textContent = "Welcome to the Campus Cafe";
 
-// Toggle the welcome note
+// Toggle welcome note
 noteBtn.addEventListener("click", function () {
   const isHidden = note.classList.toggle("d-none");
   noteBtn.textContent = isHidden ? "Show note" : "Hide note";
   noteBtn.setAttribute("aria-expanded", String(!isHidden));
 });
 
-// Switch the Bootstrap theme
+// Switch theme
 themeBtn.addEventListener("click", function () {
   const isDark = htmlElement.getAttribute("data-bs-theme") !== "dark";
   htmlElement.setAttribute("data-bs-theme", isDark ? "dark" : "light");
@@ -25,14 +26,9 @@ themeBtn.addEventListener("click", function () {
 // PART C: CARDS FROM THE ARRAY
 const tourList = document.querySelector("#tourList");
 const savedCount = document.querySelector("#savedCount");
-const count = document.querySelector("#count");
-const searchBox = document.querySelector("#searchBox");
-const filters = document.querySelector("#filters");
-let activeCategory = "All";
-let searchTerm = "";
 const savedIds = new Set();
 
-// Return text label
+// Return the label
 function priceLabel(price) {
   if (price === 0) {
     return "Free";
@@ -40,48 +36,39 @@ function priceLabel(price) {
   if (price < 5) {
     return "Under $5";
   }
-  return `$${price.toFixed(2)}`;
+  return `$${price}`;
 }
 
-// Responsive bootstrap card
+// Return one menu card.
 function cardHTML(item) {
-  const isSaved = savedIds.has(item.id);
   return `
     <div class="col-12 col-md-6 col-lg-4">
-      <article class="card h-100 ${isSaved ? "is-saved" : ""}">
-        <div class="card-body d-flex flex-column">
+      <div class="card h-100">
+        <div class="card-body">
           <h2 class="card-title h5">${item.title}</h2>
-          <p class="card-text">Category: ${item.category}</p>
-          <p class="card-text fw-semibold">${priceLabel(item.price)}</p>
-          <button type="button" class="btn btn-outline-primary save-btn mt-auto align-self-start"
-            data-id="${item.id}" aria-pressed="${isSaved}">${isSaved ? "Saved" : "Save"}</button>
+          <p class="card-text">${item.category}</p>
+          <p class="card-text">${priceLabel(item.price)}</p>
+          <button type="button" class="save-btn btn btn-outline-primary"
+            data-id="${item.id}" aria-pressed="false">Save</button>
         </div>
-      </article>
+      </div>
     </div>`;
 }
 
-// Draw the menu cards
-function renderCards() {
-  const visibleItems = items.filter(function (item) {
-    const matchesCategory = activeCategory === "All" || item.category === activeCategory;
-    const matchesSearch = `${item.title} ${item.category}`.toLowerCase().includes(searchTerm);
-    return matchesCategory && matchesSearch;
-  });
+// Draw menu cards
+tourList.innerHTML = items.map(cardHTML).join("");
 
-  tourList.innerHTML = visibleItems.map(cardHTML).join("");
-  count.textContent = `Showing ${visibleItems.length} of ${items.length} menu items`;
-  savedCount.textContent = String(savedIds.size);
-}
-
-// Save button clicks
+// Handle Save button clicks using one listener on the card container.
 tourList.addEventListener("click", function (event) {
   const saveButton = event.target.closest(".save-btn");
-  if (!saveButton || !tourList.contains(saveButton)) {
+
+  if (!saveButton) {
     return;
   }
 
   const itemId = Number(saveButton.dataset.id);
   const card = saveButton.closest(".card");
+
   if (savedIds.has(itemId)) {
     savedIds.delete(itemId);
     saveButton.textContent = "Save";
@@ -93,28 +80,6 @@ tourList.addEventListener("click", function (event) {
     saveButton.setAttribute("aria-pressed", "true");
     card.classList.add("is-saved");
   }
+
   savedCount.textContent = String(savedIds.size);
 });
-
-// Update the selected category
-filters.addEventListener("click", function (event) {
-  const filterButton = event.target.closest(".filter-btn");
-  if (!filterButton) {
-    return;
-  }
-  activeCategory = filterButton.dataset.category;
-  filters.querySelectorAll(".filter-btn").forEach(function (button) {
-    const isActive = button === filterButton;
-    button.classList.toggle("is-active", isActive);
-    button.setAttribute("aria-pressed", String(isActive));
-  });
-  renderCards();
-});
-
-// Filter menu items
-searchBox.addEventListener("input", function () {
-  searchTerm = searchBox.value.trim().toLowerCase();
-  renderCards();
-});
-
-renderCards();

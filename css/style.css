@@ -5,17 +5,3 @@
 .filter-btn.is-active {
   outline: 3px solid var(--bs-primary-border);
 }
-
-/* Keep keyboard focus clearly visible on interactive controls. */
-button:focus-visible,
-a:focus-visible,
-input:focus-visible {
-  outline: 3px solid var(--bs-primary);
-  outline-offset: 3px;
-}
-
-/* Ensure the saved-card outline remains visible in both Bootstrap themes. */
-.is-saved {
-  outline: 3px solid var(--bs-primary);
-  outline-offset: -3px;
-}
